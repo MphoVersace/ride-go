@@ -42,3 +42,8 @@ yarn-error.*
 
 # local agent workspace customizations
 .agents/
+
+# Supabase and environment secrets
+.env
+.env.*
+!.env.example
