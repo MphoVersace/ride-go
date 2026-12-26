@@ -3,7 +3,7 @@ import { Text, View, TextInput } from 'react-native';
 import { usePreviewAccount } from '../auth/PreviewAccount';
 import { findPlaces, demoPlaces } from '../rides/trip';
 import { saved, parkhurst } from '../dashboard/data';
-import MapPreview from '../dashboard/MapPreview';
+import RideMap from '../rides/RideMap';
 import { Page, Tap, Section, Row, Button, s } from '../dashboard/Layout';
 export default function SavedPlacesScreen({ navigation }) {
   const { profile, updateProfile } = usePreviewAccount();
@@ -121,7 +121,7 @@ export default function SavedPlacesScreen({ navigation }) {
               manage ? edit(i) : navigation.navigate('DestinationSearch', { destination: place })
             }
           >
-            <MapPreview height={90} variant={i + 1} />
+            <RideMap height={104} destination={place.coordinate} interactive={false} />
             <Text style={[s.label, { marginTop: 9 }]}>
               {manage ? 'Edit · ' : ''}
               {name}

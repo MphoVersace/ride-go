@@ -30,8 +30,8 @@ function frameMap(points, width, height) {
   const y = projected.map(point => point[1]);
   const bounds = [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
   const scale = Math.min(
-    Math.max(1, width - 80) / Math.max(0.000001, bounds[2] - bounds[0]),
-    Math.max(1, height - 80) / Math.max(0.000001, bounds[3] - bounds[1]),
+    Math.max(1, width - 110) / Math.max(0.000001, bounds[2] - bounds[0]),
+    Math.max(1, height - 74) / Math.max(0.000001, bounds[3] - bounds[1]),
   );
   const zoom = Math.max(2, Math.min(16, Math.floor(Math.log2(scale))));
   const multiplier = 2 ** zoom / 2;
@@ -62,17 +62,17 @@ function MapMarker({ coordinate, screenPoint, kind }) {
   );
 }
 
-export default function RideMap({ pickup, destination, driver, points, preview = false, height = 246 }) {
+export default function RideMap({ pickup, destination, driver, points, preview = false, height = 246, interactive = true }) {
   const [width, setWidth] = useState(0);
   const [manual, setManual] = useState(null);
   const [load, setLoad] = useState('loading');
   const panStart = useRef(null);
-  const fit = [pickup, destination, ...(points || [])].filter(Boolean);
+  const fit = [pickup, destination, !pickup && !destination ? driver : null, ...(points || [])].filter(Boolean);
   const key = JSON.stringify([fit, width, height]);
   const camera = manual?.key === key ? manual : frameMap(fit, width, height);
   const { zoom, center } = camera;
   const left = center[0] - width / 2;
-  const top = center[1] - height / 2;
+  const top = center[1] - height / 2 + 6;
 
   function screenPoint(coordinate) {
     const [x, y] = project(coordinate, zoom);
@@ -99,7 +99,7 @@ export default function RideMap({ pickup, destination, driver, points, preview =
 
   return (
     <View style={[styles.map, { height }]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-      <View style={StyleSheet.absoluteFill} {...responder.panHandlers}>
+      <View style={StyleSheet.absoluteFill} {...(interactive ? responder.panHandlers : {})}>
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           {width > 0 && tilesInView(left, top, width, height, zoom).map(tile => (
             <Image key={tile.key} source={{ uri: tile.url, headers: Platform.OS === 'web' ? undefined : tileHeaders }}
@@ -110,7 +110,7 @@ export default function RideMap({ pickup, destination, driver, points, preview =
           {points?.length > 1 && (
             <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
               <Polyline points={points.map(point => screenPoint(point).join(',')).join(' ')}
-                stroke={colors.blueInk} strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round"
+                stroke={preview ? colors.blueInk : '#075ED1'} strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round"
                 strokeDasharray={preview ? '5 9' : undefined} />
             </Svg>
           )}
@@ -124,7 +124,7 @@ export default function RideMap({ pickup, destination, driver, points, preview =
           {load === 'error' ? 'Map tiles unavailable' : 'Loading map…'}
         </Text>
       )}
-      <View style={styles.controls}>
+      {interactive && <View style={styles.controls}>
         <Pressable accessibilityRole="button" accessibilityLabel="Zoom map in" onPress={() => adjustZoom(1)} style={styles.control}>
           <Icon name="plus" size={20} />
         </Pressable>
@@ -136,8 +136,8 @@ export default function RideMap({ pickup, destination, driver, points, preview =
             <Icon name="compass" size={19} />
           </Pressable>
         )}
-      </View>
-      <Text accessibilityRole="link" onPress={() => Linking.openURL(credit)} style={styles.attribution}>© OpenStreetMap contributors</Text>
+      </View>}
+      <Text accessibilityRole="link" onPress={() => Linking.openURL(credit)} style={styles.attribution}>{interactive ? '© OpenStreetMap contributors' : '© OpenStreetMap'}</Text>
     </View>
   );
 }

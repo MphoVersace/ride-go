@@ -2,16 +2,56 @@ import { useState } from 'react';
 import { View, Text } from 'react-native';
 import { usePreviewAccount } from '../auth/PreviewAccount';
 import { sampleDriver } from '../auth/sampleDriver';
-import MapPreview from '../dashboard/MapPreview';
+import RideMap from '../rides/RideMap';
+import { currentPickup, demoPlaces } from '../rides/trip';
+import { useRoadPreview } from '../rides/useRoadPreview';
 import { Page, Route, Row, Section, Button, Tap, s, green } from '../dashboard/Layout';
 export default function DriverHomeScreen({ navigation }) {
   const { profile } = usePreviewAccount();
   const [state, setState] = useState(profile?.sample ? 'request' : 'offline');
   const online = state !== 'offline';
+  const [position, setPosition] = useState(null);
+  const [locating, setLocating] = useState(false);
+  const [error, setError] = useState('');
+  const pickup = state === 'request' ? demoPlaces[1] : null;
+  const destination = state === 'request' ? demoPlaces[0] : null;
+  const { road, summary } = useRoadPreview(pickup, destination);
+  async function locate() {
+    if (locating) return;
+    setLocating(true);
+    try {
+      setPosition(await currentPickup());
+      setError('');
+    } catch {
+      setError('Location unavailable. Check your location permission.');
+    } finally {
+      setLocating(false);
+    }
+  }
   return (
     <Page driver index={0} title="Hello," accent={(profile?.firstName || sampleDriver.firstName) + '.'}>
-      <MapPreview dark badge={online ? '● Online · Preview' : 'Offline · Preview'} />
-      <View style={s.sheet}>
+      <RideMap
+        height={222}
+        pickup={pickup?.coordinate}
+        destination={destination?.coordinate}
+        driver={pickup ? undefined : position?.coordinate}
+        points={pickup ? road?.points || [pickup.coordinate, destination.coordinate] : undefined}
+        preview={!road}
+      />
+      <View style={[s.sheet, { marginTop: 8 }]}>
+        <View style={[s.h, { marginBottom: 9 }]}>
+          <Text style={[s.link, { color: online ? green : '#465569' }]}>
+            {online ? '● Online' : 'Offline'} · Preview
+          </Text>
+          {pickup ? (
+            <Text style={[s.sub, { flexShrink: 1, marginTop: 0 }]}>{summary}</Text>
+          ) : (
+            <Tap onPress={locate} style={{ paddingVertical: 10 }}>
+              <Text style={s.link}>{locating ? 'Locating…' : 'Use my location'}</Text>
+            </Tap>
+          )}
+        </View>
+        {!pickup && !!error && <Text style={s.sub}>{error}</Text>}
         {state === 'request' ? (
           <>
             <Tap
@@ -22,7 +62,7 @@ export default function DriverHomeScreen({ navigation }) {
                 <Text style={s.label}>New request</Text>
                 <Text style={s.big}>R125</Text>
               </View>
-              <Route from="Rosebank Mall · 3 min" to="Sandton City · 8.4 km" />
+              <Route from="Rosebank Mall · 3 min" to="Sandton City" />
             </Tap>
             <View style={s.h}>
               <Tap style={{ paddingVertical: 10 }} onPress={() => setState('waiting')}>

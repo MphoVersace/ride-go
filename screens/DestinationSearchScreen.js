@@ -12,7 +12,7 @@ export default function DestinationSearchScreen({ navigation, route }) {
   const initial = route.params;
   const [places, setPlaces] = useState({ pickup: initial?.pickup, destination: initial?.destination });
   const [fields, setFields] = useState({ pickup: initial?.pickup?.label || '', destination: initial?.destination?.label || '' });
-  const [active, setActive] = useState(places.pickup ? 'destination' : 'pickup');
+  const [active, setActive] = useState(places.pickup && !initial?.editPickup ? 'destination' : 'pickup');
   const [results, setResults] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');

@@ -9,10 +9,14 @@ const handleWidth = 48;
 export default function SlideToConfirm({ label, onConfirm }) {
   const [width, setWidth] = useState(0);
   const drag = useRef(new Animated.Value(0)).current;
+  const dragged = useRef(false);
   const confirmed = useRef(false);
-  useFocusEffect(useCallback(() => {
-    confirmed.current = false;
-  }, []));
+  useFocusEffect(
+    useCallback(() => {
+      confirmed.current = false;
+      dragged.current = false;
+    }, []),
+  );
   const travel = Math.max(0, width - handleWidth - 12);
 
   function confirm() {
@@ -27,7 +31,15 @@ export default function SlideToConfirm({ label, onConfirm }) {
   }
 
   const gesture = PanResponder.create({
-    onMoveShouldSetPanResponder: (_, state) => travel > 0 && state.dx > 7 && Math.abs(state.dx) > Math.abs(state.dy),
+    // A browser can deliver a click after a drag ends on the moving handle.
+    onStartShouldSetPanResponderCapture: () => {
+      dragged.current = false;
+      return false;
+    },
+    onMoveShouldSetPanResponderCapture: (_, { dx, dy }) => {
+      if (Math.abs(dx) > 7 || Math.abs(dy) > 7) dragged.current = true;
+      return travel > 0 && dx > 7 && dx > Math.abs(dy);
+    },
     onPanResponderMove: (_, state) => drag.setValue(Math.min(travel, Math.max(0, state.dx))),
     onPanResponderRelease: (_, state) => {
       if (state.dx >= travel * 0.8) confirm();
@@ -37,10 +49,17 @@ export default function SlideToConfirm({ label, onConfirm }) {
   });
 
   return (
-    <View style={styles.track} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+    <View style={styles.track} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
       <Text style={styles.label}>{label}</Text>
       <Animated.View {...gesture.panHandlers} style={[styles.handle, { transform: [{ translateX: drag }] }]}>
-        <Pressable style={styles.button} onPress={confirm} accessibilityLabel="Confirm ride" accessibilityRole="button">
+        <Pressable
+          style={styles.button}
+          onPress={(event) => {
+            if (!dragged.current || event.nativeEvent.detail === 0) confirm();
+          }}
+          accessibilityLabel="Confirm ride"
+          accessibilityRole="button"
+        >
           <Icon name="arrow" size={22} color={colors.navy} />
         </Pressable>
       </Animated.View>
@@ -49,8 +68,22 @@ export default function SlideToConfirm({ label, onConfirm }) {
 }
 
 const styles = StyleSheet.create({
-  track: { minHeight: 60, borderRadius: 19, backgroundColor: colors.navy, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 57 },
+  track: {
+    minHeight: 60,
+    borderRadius: 19,
+    backgroundColor: colors.navy,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 57,
+  },
   label: { color: colors.white, fontWeight: '800', textAlign: 'center', paddingVertical: 10 },
-  handle: { position: 'absolute', left: 6, top: '50%', marginTop: -24 },
-  button: { width: handleWidth, height: handleWidth, borderRadius: 15, backgroundColor: colors.blue, alignItems: 'center', justifyContent: 'center' },
+  handle: { touchAction: 'none', position: 'absolute', left: 6, top: '50%', marginTop: -24 },
+  button: {
+    width: handleWidth,
+    height: handleWidth,
+    borderRadius: 15,
+    backgroundColor: colors.blue,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

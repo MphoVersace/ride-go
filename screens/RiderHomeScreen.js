@@ -3,7 +3,6 @@ import { Text, View } from 'react-native';
 import { usePreviewAccount } from '../auth/PreviewAccount';
 import { currentPickup, demoPlaces } from '../rides/trip';
 import RideMap from '../rides/RideMap';
-import MapPreview from '../dashboard/MapPreview';
 import { saved } from '../dashboard/data';
 import { Page, s, Row, Button, Section, Choices } from '../dashboard/Layout';
 
@@ -32,22 +31,17 @@ export default function RiderHomeScreen({ navigation }) {
     if (item) plan(item.place);
     else navigation.navigate('SavedPlaces');
   }
-  const live = pickup?.label === 'Current location';
   return (
     <Page index={0} title="Hello," accent={(profile?.firstName || 'Mpho') + '.'}>
-      {live ? (
-        <RideMap pickup={pickup.coordinate} height={222} />
-      ) : (
-        <MapPreview badge="3 min pickup · Preview" />
-      )}
-      <View style={[s.sheet, live && { marginTop: 8 }]}>
+      <RideMap pickup={pickup?.coordinate} height={222} />
+      <View style={[s.sheet, { marginTop: 8 }]}>
         <Row
           style={{ borderBottomWidth: 0, paddingTop: 0, minHeight: 44 }}
           icon="compass"
           title={pickup?.label || 'Set your pickup'}
-          sub="Pickup location"
+          sub={pickup?.detail || 'Choose a location or use GPS'}
           right="Change"
-          onPress={() => plan()}
+          onPress={() => navigation.navigate('DestinationSearch', { pickup, editPickup: true })}
         />
         <Button title="Where to?" icon="search" onPress={() => plan()} />
       </View>

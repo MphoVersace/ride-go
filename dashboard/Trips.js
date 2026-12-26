@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Page, Switcher, Row, Section, Tap, Route, s, green } from './Layout';
-import MapPreview from './MapPreview';
+import RideMap from '../rides/RideMap';
 import { riderTrips, driverTrips } from './data';
 import { demoPlaces } from '../rides/trip';
 export default function Trips({ driver = false, navigation }) {
@@ -19,14 +19,18 @@ export default function Trips({ driver = false, navigation }) {
       destination: demoPlaces.find((p) => p.label === first.destination),
     });
   }
+  const start = demoPlaces.find((place) => place.label === first.pickup);
+  const end = demoPlaces.find((place) => place.label === first.destination);
   const completed = first.status === 'Completed';
   return (
     <Page driver={driver} index={1} title="Your trips">
       <Switcher items={options} value={filter} onChange={setFilter} />
       <Section title={first.date} />
       <View style={[s.card, { marginTop: 0, padding: 0, overflow: 'hidden' }]}>
+        {start && end && (
+          <RideMap height={146} pickup={start.coordinate} destination={end.coordinate} interactive={false} />
+        )}
         <Tap accessibilityLabel="View trip details" onPress={() => details(first)}>
-          <MapPreview route height={96} />
           <View style={{ paddingHorizontal: 14, paddingTop: 12 }}>
             <View style={s.h}>
               <Text
