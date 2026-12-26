@@ -5,9 +5,9 @@ import { IntroHeading, IntroLayout } from '../ui/IntroLayout';
 import { colors } from '../ui/theme';
 
 const slides = [
-  { icon: 'pin', label: '01   /   BOOKING', title: 'Your ride.', accent: 'Your way.', description: 'Set your destination and choose a ride that suits you.' },
-  { icon: 'route', label: '02   /   TRACKING', title: 'Follow', accent: 'every turn.', description: 'See your driver approach and follow your trip from pickup to drop-off.' },
-  { icon: 'shield', label: '03   /   SAFETY', title: 'Know your', accent: 'driver.', description: 'Check your driver’s details before pickup and find help in the Safety Centre.' },
+  { motif: 'orbit', label: '01   /   BOOKING', title: 'Your ride.', accent: 'Your way.', description: 'Set your destination and choose a ride that suits you.' },
+  { motif: 'turns', label: '02   /   TRACKING', title: 'Follow', accent: 'every turn.', description: 'See your driver approach and follow your trip from pickup to drop-off.' },
+  { motif: 'layers', label: '03   /   SAFETY', title: 'Know your', accent: 'driver.', description: 'Check your driver’s details before pickup and find help in the Safety Centre.' },
 ];
 
 export default function SplashOnboardingScreen({ navigation }) {
@@ -48,7 +48,7 @@ export default function SplashOnboardingScreen({ navigation }) {
           <View key={label} style={[styles.track, page <= index && styles.filled]} />
         ))}
       </View>
-      <Action title={last ? 'Get started' : 'Next'} onPress={last ? continueToAccount : () => setIndex(index + 1)} />
+      <Action icon={null} title={last ? 'Get started' : 'Next'} onPress={last ? continueToAccount : () => setIndex(index + 1)} />
     </IntroLayout>
   );
 }

@@ -2,7 +2,6 @@ import { usePreviewAccount } from '../auth/PreviewAccount';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Action } from '../ui/AuthLayout';
 import { IntroHeading, IntroLayout } from '../ui/IntroLayout';
-import Icon from '../ui/Icon';
 import { colors } from '../ui/theme';
 import { enterApp } from '../navigation/routes';
 
@@ -16,11 +15,11 @@ export default function AccountScreen({ navigation }) {
   return (
     <IntroLayout back={navigation.canGoBack() ? () => navigation.goBack() : undefined}>
       <View style={styles.body}>
-        <IntroHeading icon="compass" title="Welcome to" accent="RideGo" description="Book a ride or get behind the wheel." />
+        <IntroHeading motif="overlap" title="Welcome to" accent="RideGo" description="Book a ride or get behind the wheel." />
       </View>
       <View style={styles.actions}>
-        <Action title="Create an account" onPress={() => navigation.navigate('AccountType')} />
-        <Action title="Log in" secondary icon="lock" onPress={() => navigation.navigate('Login')} />
+        <Action icon={null} title="Create an account" onPress={() => navigation.navigate('AccountType')} />
+        <Action title="Log in" secondary icon={null} onPress={() => navigation.navigate('Login')} />
       </View>
       <View style={styles.preview}>
         <Text style={styles.label}>Explore with sample data</Text>
@@ -33,7 +32,6 @@ export default function AccountScreen({ navigation }) {
               onPress={() => preview(role)}
               style={({ pressed }) => [styles.option, pressed && styles.pressed]}
             >
-              <Icon name={role === 'rider' ? 'user' : 'car'} size={19} color={colors.blueInk} />
               <Text style={styles.role}>{role === 'rider' ? 'Rider' : 'Driver'}</Text>
             </Pressable>
           ))}
