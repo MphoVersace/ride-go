@@ -1,3 +1,5 @@
+import { sampleDriver } from '../auth/sampleDriver';
+import { usePreviewAccount } from "../auth/PreviewAccount";
 import Icon from "../ui/Icon";
 import { colors } from "../ui/theme";
 import {
@@ -11,6 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function DriverEarningsScreen({ navigation }) {
+  const { profile } = usePreviewAccount();
   const earnings = [
     {
       label: "Today",
@@ -294,7 +297,7 @@ export default function DriverEarningsScreen({ navigation }) {
             </View>
 
             <View style={styles.infoTextContainer}>
-              <Text style={styles.infoTitle}>Keep driving, Thabo</Text>
+              <Text style={styles.infoTitle}>Keep driving, {profile?.firstName ?? sampleDriver.firstName}</Text>
               <Text style={styles.infoText}>
                 Complete more trips to increase your daily and weekly earnings.
               </Text>

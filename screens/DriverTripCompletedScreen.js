@@ -1,3 +1,5 @@
+import { sampleDriver } from '../auth/sampleDriver';
+import { usePreviewAccount } from "../auth/PreviewAccount";
 import { colors } from "../ui/theme";
 import Icon from "../ui/Icon";
 import { openScreen } from "../navigation/routes";
@@ -13,6 +15,7 @@ import {
 } from "react-native";
 
 export default function DriverTripCompletedScreen({ navigation }) {
+  const { profile } = usePreviewAccount();
   const handleRateRider = () => {
     Alert.alert("Rate Rider", "Rider rating will be connected later.");
   };
@@ -42,7 +45,7 @@ export default function DriverTripCompletedScreen({ navigation }) {
             </View>
 
             <Text style={styles.successLabel}>TRIP COMPLETED</Text>
-            <Text style={styles.successTitle}>Great job, Thabo!</Text>
+            <Text style={styles.successTitle}>Great job, {profile?.firstName ?? sampleDriver.firstName}!</Text>
             <Text style={styles.successSubtitle}>
               You successfully completed your trip with Naledi.
             </Text>

@@ -1,9 +1,10 @@
+import { sampleDriver } from './sampleDriver';
 import { createContext, useContext, useRef, useState } from 'react';
 import { CryptoDigestAlgorithm, digestStringAsync, randomUUID } from 'expo-crypto';
 
 const sampleProfiles = {
   rider: { role: 'rider', firstName: 'Mpho', lastName: 'Mtlomelo', phone: '+27712345678', email: 'mpho@example.com' },
-  driver: { role: 'driver', firstName: 'Thabo', lastName: 'Mokoena', phone: '+27712345678', email: 'thabo.mokoena@example.com' },
+  driver: { role: 'driver', firstName: sampleDriver.firstName, lastName: sampleDriver.lastName, phone: '+27712345678', email: sampleDriver.email },
 };
 
 const PreviewContext = createContext(null);

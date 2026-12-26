@@ -1,3 +1,4 @@
+import { sampleDriver } from '../auth/sampleDriver';
 import { Platform } from 'react-native';
 import * as Location from 'expo-location';
 
@@ -17,7 +18,7 @@ export const rideTiers = [
 ];
 
 export const demoDriver = {
-  name: 'Thabo M.', initials: 'TM', rating: '4.9', vehicle: 'Silver Toyota Corolla', plate: 'JM 42 KL GP',
+  name: sampleDriver.name, initials: sampleDriver.initials, rating: '4.9', vehicle: 'Silver Toyota Corolla', plate: 'JM 42 KL GP',
 };
 
 export async function currentPickup() {

@@ -1,3 +1,4 @@
+import { sampleDriver } from '../auth/sampleDriver';
 import { colors } from "../ui/theme";
 import Icon from "../ui/Icon";
 import { openScreen } from "../navigation/routes";
@@ -107,11 +108,11 @@ export default function TripCompletedScreen({ navigation, route }) {
         {/* Driver */}
         <View style={styles.driverCard}>
           <View style={styles.driverAvatar}>
-            <Text style={styles.driverAvatarText}>{trip?.driver?.initials || "TM"}</Text>
+            <Text style={styles.driverAvatarText}>{trip?.driver?.initials || sampleDriver.initials}</Text>
           </View>
 
           <View style={styles.driverInfo}>
-            <Text style={styles.driverName}>{trip?.driver?.name || "Thabo M."}</Text>
+            <Text style={styles.driverName}>{trip?.driver?.name || sampleDriver.name}</Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
               <Icon name="star" size={13} style={styles.driverRating} />
               <Text style={styles.driverRating}>4.9 • 1,240 trips</Text>
@@ -128,7 +129,7 @@ export default function TripCompletedScreen({ navigation, route }) {
           <Text style={styles.ratingTitle}>How was your ride?</Text>
 
           <Text style={styles.ratingSubtitle}>
-            Rate your experience with Thabo
+            Rate your experience with {trip?.driver?.name || sampleDriver.name}
           </Text>
 
           <View style={styles.starsRow}>

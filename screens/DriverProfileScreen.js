@@ -1,3 +1,4 @@
+import { sampleDriver } from '../auth/sampleDriver';
 import { usePreviewAccount } from "../auth/PreviewAccount";
 import { leaveApp } from "../navigation/routes";
 import Icon from "../ui/Icon";
@@ -14,10 +15,10 @@ import {
 const DriverProfileScreen = ({ navigation }) => {
   const { profile, signOut } = usePreviewAccount();
   const driver = {
-    firstName: "Thabo",
-    lastName: "Mokoena",
+    firstName: sampleDriver.firstName,
+    lastName: sampleDriver.lastName,
     phone: "+27 71 234 5678",
-    email: "thabo.mokoena@example.com",
+    email: sampleDriver.email,
     rating: "4.9",
     trips: "142",
     memberSince: "March 2026",

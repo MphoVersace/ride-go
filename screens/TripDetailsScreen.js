@@ -1,3 +1,4 @@
+import { sampleDriver } from '../auth/sampleDriver';
 import Icon from "../ui/Icon";
 import { openScreen } from "../navigation/routes";
 import {
@@ -108,11 +109,11 @@ export default function TripDetailsScreen({ navigation, route }) {
 
           <View style={styles.driverRow}>
             <View style={styles.driverAvatar}>
-              <Text style={styles.driverAvatarText}>T</Text>
+              <Text style={styles.driverAvatarText}>{sampleDriver.initials}</Text>
             </View>
 
             <View style={styles.driverInfo}>
-              <Text style={styles.driverName}>Thabo M.</Text>
+              <Text style={styles.driverName}>{sampleDriver.name}</Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                 <Icon name="star" size={13} style={styles.driverMeta} />
                 <Text style={styles.driverMeta}>4.9 • 1,240 trips</Text>

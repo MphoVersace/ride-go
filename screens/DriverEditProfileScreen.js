@@ -1,3 +1,4 @@
+import { sampleDriver } from '../auth/sampleDriver';
 import { usePreviewAccount } from "../auth/PreviewAccount";
 import { isEmail, normalizeEmail, normalizePhone } from "../auth/validation";
 import { KeyboardField, KeyboardFormScroll } from "../ui/KeyboardForm";
@@ -13,10 +14,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 const DriverEditProfileScreen = ({ navigation }) => {
   const { profile, updateProfile } = usePreviewAccount();
-  const [firstName, setFirstName] = useState(profile?.firstName ?? "Thabo");
-  const [lastName, setLastName] = useState(profile?.lastName ?? "Mokoena");
+  const [firstName, setFirstName] = useState(profile?.firstName ?? sampleDriver.firstName);
+  const [lastName, setLastName] = useState(profile?.lastName ?? sampleDriver.lastName);
   const [phone, setPhone] = useState(profile?.phone ?? "+27 71 234 5678");
-  const [email, setEmail] = useState(profile?.email ?? "thabo.mokoena@example.com");
+  const [email, setEmail] = useState(profile?.email ?? sampleDriver.email);
   const firstNameField = useRef(null);
   const lastNameField = useRef(null);
   const phoneField = useRef(null);

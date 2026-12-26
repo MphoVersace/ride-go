@@ -1,3 +1,4 @@
+import { sampleDriver } from '../auth/sampleDriver';
 import { colors } from "../ui/theme";
 import Icon from "../ui/Icon";
 import { usePreviewAccount } from '../auth/PreviewAccount';
@@ -28,7 +29,7 @@ export default function DriverHomeScreen({ navigation }) {
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerText}>
-              <Text style={styles.greeting}>Good day, {profile?.firstName ?? "Thabo"}</Text>
+              <Text style={styles.greeting}>Good day, {profile?.firstName ?? sampleDriver.firstName}</Text>
               <Text style={styles.subtitle}>Ready for your next trip?</Text>
             </View>
 
