@@ -1,765 +1,97 @@
-import { sampleDriver } from '../auth/sampleDriver';
-import { usePreviewAccount } from "../auth/PreviewAccount";
-import Icon from "../ui/Icon";
-import { colors } from "../ui/theme";
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  ScrollView,
-} from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { SafeAreaView } from "react-native-safe-area-context";
-
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import { Page, Section, Row, Switcher, s, blue, green } from '../dashboard/Layout';
+import { driverTrips } from '../dashboard/data';
+const periods = [
+  {
+    title: 'Today',
+    amount: 'R850',
+    summary: '8 trips · R106 average fare',
+    labels: ['08', '09', '10', '11', '12', '13', '14'],
+    bars: [85, 120, 98, 142, 112, 168, 125],
+  },
+  {
+    title: 'This week',
+    amount: 'R4,280',
+    summary: '37 trips · R116 average fare',
+    labels: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+    bars: [395, 555, 460, 690, 570, 760, 850],
+  },
+  {
+    title: 'This month',
+    amount: 'R16,940',
+    summary: '142 trips · R119 average fare',
+    labels: ['W1', 'W2', 'W3', 'W4'],
+    bars: [3760, 4100, 4800, 4280],
+  },
+];
 export default function DriverEarningsScreen({ navigation }) {
-  const { profile } = usePreviewAccount();
-  const earnings = [
-    {
-      label: "Today",
-      value: "R850",
-      trips: "8 trips",
-    },
-    {
-      label: "This week",
-      value: "R4,280",
-      trips: "37 trips",
-    },
-    {
-      label: "This month",
-      value: "R16,940",
-      trips: "142 trips",
-    },
-  ];
-
-  const recentEarnings = [
-    {
-      rider: "Naledi M.",
-      route: "Rosebank Mall → Sandton City",
-      time: "Today • 14:25",
-      amount: "R125",
-      netAmount: "R104",
-      rideEarnings: "R125",
-      rideGoFee: "-R21",
-      distance: "8.4 km",
-      duration: "18 min",
-      status: "Completed",
-    },
-    {
-      rider: "Lerato K.",
-      route: "Melrose Arch → Rosebank",
-      time: "Today • 12:10",
-      amount: "R98",
-      netAmount: "R81",
-      rideEarnings: "R98",
-      rideGoFee: "-R17",
-      distance: "6.1 km",
-      duration: "15 min",
-      status: "Completed",
-    },
-    {
-      rider: "Thabo S.",
-      route: "Sandton City → Midrand",
-      time: "Yesterday • 18:40",
-      amount: "R164",
-      netAmount: "R136",
-      rideEarnings: "R164",
-      rideGoFee: "-R28",
-      distance: "12.7 km",
-      duration: "26 min",
-      status: "Completed",
-    },
-    {
-      rider: "Amahle N.",
-      route: "Fourways Mall → Bryanston",
-      time: "Yesterday • 16:15",
-      amount: "R112",
-      netAmount: "R93",
-      rideEarnings: "R112",
-      rideGoFee: "-R19",
-      distance: "7.8 km",
-      duration: "19 min",
-      status: "Completed",
-    },
-  ];
-
-  const handleEarningPress = (item) => {
-    navigation.navigate("DriverEarningsDetails", {
-      earning: {
-        rider: item.rider,
-        pickup: item.route.split(" → ")[0],
-        destination: item.route.split(" → ")[1],
-        date: item.time.split(" • ")[0],
-        time: item.time.split(" • ")[1],
-        fare: item.amount,
-        distance: item.distance,
-        duration: item.duration,
-        rideEarnings: item.rideEarnings,
-        rideGoFee: item.rideGoFee,
-        netEarnings: item.netAmount,
-        status: item.status,
-      },
+  const [period, setPeriod] = useState(1);
+  const [open, setOpen] = useState(false);
+  const info = periods[period];
+  const earnings = driverTrips
+    .filter((t) => t.status === 'Completed' && (period !== 0 || t.date === 'Today'))
+    .map((t) => {
+      const fare = Number(t.fare.slice(1));
+      const fee = Math.round(fare * 0.17);
+      return { ...t, rideEarnings: t.fare, rideGoFee: '-R' + fee, netEarnings: 'R' + (fare - fee) };
     });
-  };
-
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      <View style={styles.container}>
-        <StatusBar style="dark" />
-
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.contentContainer}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Header */}
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.headerEyebrow}>DRIVER FINANCES</Text>
-              <Text style={styles.headerTitle}>Earnings</Text>
-            </View>
-
-            <View style={styles.headerIcon}>
-              <Text style={styles.headerIconText}>R</Text>
-            </View>
-          </View>
-
-          {/* Main Earnings Card */}
-          <View style={styles.mainEarningsCard}>
-            <View style={styles.mainEarningsTop}>
-              <View>
-                <Text style={styles.mainEarningsLabel}>Today's earnings</Text>
-                <Text style={styles.mainEarningsValue}>R850</Text>
-              </View>
-
-              <View style={styles.earningsTrend}>
-                <Icon name="external" style={styles.trendArrow} />
-                <Text style={styles.trendText}>+12%</Text>
-              </View>
-            </View>
-
-            <View style={styles.mainDivider} />
-
-            <View style={styles.mainStatsRow}>
-              <View>
-                <Text style={styles.mainStatLabel}>Trips</Text>
-                <Text style={styles.mainStatValue}>8</Text>
-              </View>
-
-              <View>
-                <Text style={styles.mainStatLabel}>Average trip</Text>
-                <Text style={styles.mainStatValue}>R106</Text>
-              </View>
-
-              <View style={styles.mainStatRight}>
-                <Text style={styles.mainStatLabel}>Rating</Text>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                  <Icon name="star" size={16} style={styles.mainStatValue} />
-                  <Text style={styles.mainStatValue}>4.9</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {/* Period Summary */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Earnings overview</Text>
-              <Text style={styles.sectionSubtitle}>2026</Text>
-            </View>
-
-            <View style={styles.periodCards}>
-              {earnings.map((item) => (
-                <View style={styles.periodCard} key={item.label}>
-                  <Text style={styles.periodLabel}>{item.label}</Text>
-                  <Text style={styles.periodValue}>{item.value}</Text>
-                  <Text style={styles.periodTrips}>{item.trips}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-
-          {/* Earnings Breakdown */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Today's breakdown</Text>
-
-            <View style={styles.breakdownCard}>
-              <View style={styles.breakdownRow}>
-                <View style={styles.breakdownLeft}>
-                  <View style={styles.breakdownIcon}>
-                    <Text style={styles.breakdownIconText}>R</Text>
-                  </View>
-
-                  <View>
-                    <Text style={styles.breakdownTitle}>Ride earnings</Text>
-                    <Text style={styles.breakdownDescription}>
-                      8 completed trips
-                    </Text>
-                  </View>
-                </View>
-
-                <Text style={styles.breakdownAmount}>R1,020</Text>
-              </View>
-
-              <View style={styles.breakdownDivider} />
-
-              <View style={styles.breakdownRow}>
-                <View style={styles.breakdownLeft}>
-                  <View style={styles.breakdownIcon}>
-                    <Text style={styles.breakdownIconText}>−</Text>
-                  </View>
-
-                  <View>
-                    <Text style={styles.breakdownTitle}>RideGo fees</Text>
-                    <Text style={styles.breakdownDescription}>
-                      Service fees
-                    </Text>
-                  </View>
-                </View>
-
-                <Text style={styles.feeAmount}>−R170</Text>
-              </View>
-
-              <View style={styles.breakdownDivider} />
-
-              <View style={styles.breakdownTotalRow}>
-                <Text style={styles.breakdownTotalLabel}>Net earnings</Text>
-                <Text style={styles.breakdownTotalValue}>R850</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Earnings Activity */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Recent earnings</Text>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={() => navigation.navigate("DriverTrips")}
-              >
-                <Text style={styles.viewAllText}>View trips</Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.activityCard}>
-              {recentEarnings.map((item, index) => (
-                <View key={`${item.rider}-${item.time}`}>
-                  <TouchableOpacity
-                    style={styles.activityRow}
-                    activeOpacity={0.8}
-                    onPress={() => handleEarningPress(item)}
-                  >
-                    <View style={styles.activityIcon}>
-                      <Text style={styles.activityIconText}>✓</Text>
-                    </View>
-
-                    <View style={styles.activityDetails}>
-                      <Text style={styles.activityRider}>{item.rider}</Text>
-                      <Text style={styles.activityRoute}>{item.route}</Text>
-                      <Text style={styles.activityTime}>{item.time}</Text>
-                    </View>
-
-                    <View style={styles.activityAmountContainer}>
-                      <Text style={styles.activityAmount}>{item.amount}</Text>
-                      <Text style={styles.activityStatus}>PAID</Text>
-                    </View>
-                  </TouchableOpacity>
-
-                  {index < recentEarnings.length - 1 && (
-                    <View style={styles.activityDivider} />
-                  )}
-                </View>
-              ))}
-            </View>
-          </View>
-
-          {/* Payout Card */}
-          <View style={styles.payoutCard}>
-            <View style={styles.payoutIconCircle}>
-              <Icon name="external" style={styles.payoutIcon} />
-            </View>
-
-            <View style={styles.payoutTextContainer}>
-              <Text style={styles.payoutTitle}>Next payout</Text>
-              <Text style={styles.payoutDescription}>
-                Your earnings are ready for your next payout.
-              </Text>
-            </View>
-
-            <Text style={styles.payoutAmount}>R850</Text>
-          </View>
-
-          {/* Info Card */}
-          <View style={styles.infoCard}>
-            <View style={styles.infoIconCircle}>
-              <Text style={styles.infoIcon}>i</Text>
-            </View>
-
-            <View style={styles.infoTextContainer}>
-              <Text style={styles.infoTitle}>Keep driving, {profile?.firstName ?? sampleDriver.firstName}</Text>
-              <Text style={styles.infoText}>
-                Complete more trips to increase your daily and weekly earnings.
-              </Text>
-            </View>
-          </View>
-        </ScrollView>
-
+    <Page driver index={2} title="Earnings">
+      <Switcher items={['Today', 'Week', 'Month']} value={period} onChange={setPeriod} />
+      <View style={[s.card, s.dark, s.gap]}>
+        <Text style={[s.kicker, s.light]}>{info.title}</Text>
+        <View style={s.h}>
+          <Text style={[s.title, s.white]}>{info.amount}</Text>
+          <Text style={s.pill}>+12%</Text>
+        </View>
+        <Text style={[s.sub, s.light]}>{info.summary}</Text>
       </View>
-    </SafeAreaView>
+      <View style={[s.row, { alignItems: 'flex-end', marginTop: 12 }]}>
+        {info.bars.map((v, i) => (
+          <View key={i} accessible accessibilityLabel={info.labels[i] + ', R' + v} style={s.flex}>
+            <View
+              style={{
+                height: (v / Math.max(...info.bars)) * 90,
+                backgroundColor: i === info.bars.length - 1 ? blue : '#7CBFFF',
+                borderTopLeftRadius: 6,
+                borderTopRightRadius: 6,
+              }}
+            />
+            <Text style={[s.sub, { textAlign: 'center' }]}>{info.labels[i]}</Text>
+          </View>
+        ))}
+      </View>
+      <Section title="Trip earnings" action="All trips" onPress={() => navigation.navigate('DriverTrips')} />
+      {earnings.slice(0, 2).map((t) => (
+        <Row
+          key={t.id}
+          icon="wallet"
+          tone={green}
+          title={t.pickup}
+          sub={t.time + ' · ' + t.distance}
+          right={t.fare}
+          onPress={() => navigation.navigate('DriverEarningsDetails', { earning: t })}
+        />
+      ))}
+      <Row
+        icon="card"
+        title="Payout details"
+        sub="View recent net earnings"
+        right={open ? 'Hide' : 'Show'}
+        onPress={() => setOpen(!open)}
+      />
+      {open && (
+        <View style={s.card}>
+          <Text style={s.label}>Recent trips after fees</Text>
+          {earnings.map((t) => (
+            <Text key={t.id} style={s.sub}>
+              {t.pickup} · {t.netEarnings}
+            </Text>
+          ))}
+          <Text style={s.sub}>Sample amounts only. No transfers are made.</Text>
+        </View>
+      )}
+    </Page>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.white,
-  },
-
-  container: {
-    flex: 1,
-    backgroundColor: colors.white,
-  },
-
-  scrollView: {
-    flex: 1,
-  },
-
-  contentContainer: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
-  },
-
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 20,
-  },
-
-  headerEyebrow: {
-    fontSize: 10,
-    fontWeight: "800",
-    color: colors.blueInk,
-    letterSpacing: 1.2,
-    marginBottom: 3,
-  },
-
-  headerTitle: {
-    fontSize: 26,
-    fontWeight: "900",
-    color: colors.black,
-  },
-
-  headerIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: colors.blueTint,
-    borderWidth: 1,
-    borderColor: colors.blueLine,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  headerIconText: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: colors.blueInk,
-  },
-
-  mainEarningsCard: {
-    backgroundColor: colors.blue,
-    borderRadius: 22,
-    padding: 18,
-    marginBottom: 24,
-  },
-
-  mainEarningsTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-
-  mainEarningsLabel: {
-    fontSize: 12,
-    color: "#071A3D",
-    marginBottom: 3,
-  },
-
-  mainEarningsValue: {
-    fontSize: 34,
-    fontWeight: "900",
-    color: "#071A3D",
-  },
-
-  earningsTrend: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(7, 26, 61, 0.14)",
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 12,
-  },
-
-  trendArrow: {
-    fontSize: 16,
-    fontWeight: "900",
-    color: "#071A3D",
-    marginRight: 4,
-  },
-
-  trendText: {
-    fontSize: 11,
-    fontWeight: "900",
-    color: "#071A3D",
-  },
-
-  mainDivider: {
-    height: 1,
-    backgroundColor: "rgba(7, 26, 61, 0.18)",
-    marginVertical: 16,
-  },
-
-  mainStatsRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-
-  mainStatLabel: {
-    fontSize: 10,
-    color: "#071A3D",
-    marginBottom: 3,
-  },
-
-  mainStatValue: {
-    fontSize: 15,
-    fontWeight: "900",
-    color: "#071A3D",
-  },
-
-  mainStatRight: {
-    alignItems: "flex-end",
-  },
-
-  section: {
-    marginBottom: 24,
-  },
-
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 10,
-  },
-
-  sectionTitle: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: colors.black,
-  },
-
-  sectionSubtitle: {
-    fontSize: 11,
-    color: colors.muted,
-  },
-
-  viewAllText: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: colors.blueInk,
-  },
-
-  periodCards: {
-    flexDirection: "row",
-    gap: 10,
-  },
-
-  periodCard: {
-    flex: 1,
-    backgroundColor: colors.blueTint,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.blueLine,
-    padding: 12,
-    minHeight: 102,
-  },
-
-  periodLabel: {
-    fontSize: 10,
-    color: colors.muted,
-    marginBottom: 7,
-  },
-
-  periodValue: {
-    fontSize: 17,
-    fontWeight: "900",
-    color: colors.black,
-    marginBottom: 4,
-  },
-
-  periodTrips: {
-    fontSize: 9,
-    color: colors.blueInk,
-    fontWeight: "700",
-  },
-
-  breakdownCard: {
-    backgroundColor: colors.blueTint,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.blueLine,
-    padding: 16,
-  },
-
-  breakdownRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-
-  breakdownLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-  },
-
-  breakdownIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 11,
-  },
-
-  breakdownIconText: {
-    fontSize: 15,
-    fontWeight: "900",
-    color: colors.blueInk,
-  },
-
-  breakdownTitle: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: colors.black,
-    marginBottom: 2,
-  },
-
-  breakdownDescription: {
-    fontSize: 10,
-    color: colors.muted,
-  },
-
-  breakdownAmount: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: colors.black,
-  },
-
-  feeAmount: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: "#D9A7FF",
-  },
-
-  breakdownDivider: {
-    height: 1,
-    backgroundColor: colors.blueLine,
-    marginVertical: 14,
-  },
-
-  breakdownTotalRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-
-  breakdownTotalLabel: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: colors.black,
-  },
-
-  breakdownTotalValue: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: colors.blueInk,
-  },
-
-  activityCard: {
-    backgroundColor: colors.blueTint,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.blueLine,
-    paddingHorizontal: 14,
-  },
-
-  activityRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 14,
-  },
-
-  activityIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 10,
-  },
-
-  activityIconText: {
-    fontSize: 15,
-    fontWeight: "900",
-    color: colors.blueInk,
-  },
-
-  activityDetails: {
-    flex: 1,
-    marginRight: 8,
-  },
-
-  activityRider: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: colors.black,
-    marginBottom: 2,
-  },
-
-  activityRoute: {
-    fontSize: 9,
-    color: colors.muted,
-    marginBottom: 3,
-  },
-
-  activityTime: {
-    fontSize: 9,
-    color: colors.muted,
-  },
-
-  activityAmountContainer: {
-    alignItems: "flex-end",
-  },
-
-  activityAmount: {
-    fontSize: 14,
-    fontWeight: "900",
-    color: colors.black,
-    marginBottom: 3,
-  },
-
-  activityStatus: {
-    fontSize: 8,
-    fontWeight: "900",
-    color: colors.blueInk,
-    letterSpacing: 0.5,
-  },
-
-  activityDivider: {
-    height: 1,
-    backgroundColor: colors.blueLine,
-  },
-
-  payoutCard: {
-    backgroundColor: colors.blueLine,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.blueLine,
-    padding: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-
-  payoutIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.white,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 11,
-  },
-
-  payoutIcon: {
-    fontSize: 17,
-    fontWeight: "900",
-    color: colors.blueInk,
-  },
-
-  payoutTextContainer: {
-    flex: 1,
-  },
-
-  payoutTitle: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: colors.black,
-    marginBottom: 3,
-  },
-
-  payoutDescription: {
-    fontSize: 9,
-    lineHeight: 14,
-    color: colors.muted,
-  },
-
-  payoutAmount: {
-    fontSize: 16,
-    fontWeight: "900",
-    color: colors.blueInk,
-  },
-
-  infoCard: {
-    backgroundColor: colors.blueTint,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.blueLine,
-    padding: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-
-  infoIconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.blueLine,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 11,
-  },
-
-  infoIcon: {
-    fontSize: 16,
-    fontWeight: "900",
-    color: colors.blueInk,
-  },
-
-  infoTextContainer: {
-    flex: 1,
-  },
-
-  infoTitle: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: colors.black,
-    marginBottom: 3,
-  },
-
-  infoText: {
-    fontSize: 10,
-    lineHeight: 15,
-    color: colors.muted,
-  },
-
-  activeNavText: {
-    color: colors.blueInk,
-  },
-});
