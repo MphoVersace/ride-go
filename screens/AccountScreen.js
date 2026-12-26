@@ -13,7 +13,7 @@ export default function AccountScreen({ navigation }) {
   }
 
   return (
-    <IntroLayout back={navigation.canGoBack() ? () => navigation.goBack() : undefined}>
+    <IntroLayout motif="overlap" back={navigation.canGoBack() ? () => navigation.goBack() : undefined}>
       <View style={styles.body}>
         <IntroHeading motif="overlap" title="Welcome to" accent="RideGo" description="Book a ride or get behind the wheel." />
       </View>

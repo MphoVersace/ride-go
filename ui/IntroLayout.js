@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { colors } from './theme';
 
-export function IntroLayout({ back, skip, children }) {
+export function IntroLayout({ motif, back, skip, children }) {
   return (
     <SafeAreaView style={styles.screen}>
       <StatusBar style="dark" />
@@ -19,6 +19,9 @@ export function IntroLayout({ back, skip, children }) {
               <Text style={styles.link}>Skip</Text>
             </Pressable>
           )}
+        </View>
+        <View style={styles.corner} pointerEvents="none" aria-hidden>
+          <View style={styles.echo}><Pattern motif={motif} /></View>
         </View>
         {children}
       </ScrollView>
@@ -82,6 +85,8 @@ export function IntroHeading({ motif, label, title, accent, description }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   page: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24, gap: 24 },
+  corner: { position: 'absolute', top: 68, left: 0, width: 132, height: 64, overflow: 'hidden' },
+  echo: { position: 'absolute', width: 220, height: 106, left: -44, top: -21, overflow: 'hidden', transform: [{ rotate: '180deg' }, { scale: 0.6 }] },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   control: { minHeight: 48, minWidth: 44, justifyContent: 'center' },
   skipControl: { marginLeft: 'auto', alignItems: 'flex-end' },

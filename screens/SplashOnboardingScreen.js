@@ -39,7 +39,7 @@ export default function SplashOnboardingScreen({ navigation }) {
   }, [index, opacity]);
 
   return (
-    <IntroLayout skip={continueToAccount}>
+    <IntroLayout motif={slides[index].motif} skip={continueToAccount}>
       <Animated.View {...swipe.panHandlers} style={[styles.body, { opacity }]} accessibilityLiveRegion="polite">
         <IntroHeading {...slides[index]} />
       </Animated.View>
